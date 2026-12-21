@@ -1,0 +1,24 @@
+{
+  "appId": "et.doora.app",
+  "appName": "DOORA",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "generativelanguage.googleapis.com"
+    ],
+    "cleartext": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#7c3aed"
+    }
+  },
+  "ios": {
+    "limitsNavigationsToAppBoundDomains": true,
+    "contentInset": "always"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
