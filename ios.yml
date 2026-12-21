@@ -1,0 +1,32 @@
+name: Build DOORA iPhone IPA (unsigned, for sideloading)
+on: [workflow_dispatch]
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install
+      - run: npm run prep
+      - name: Make the 40 alarm and notification sounds
+        run: |
+          python3 -m pip install --break-system-packages numpy || python3 -m pip install numpy
+          python3 scripts/make-sounds.py
+      - run: npx cap add ios
+      - run: sudo gem install xcodeproj --no-document
+      - run: ruby scripts/patch-ios.rb
+      - run: npx cap sync ios
+      - name: Build (no code signing)
+        run: |
+          cd ios/App
+          if [ -d App.xcworkspace ]; then TARGET="-workspace App.xcworkspace"; else TARGET="-project App.xcodeproj"; fi
+          xcodebuild $TARGET -scheme App -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          cd ios/App/build/Build/Products/Release-iphoneos
+          mkdir Payload && cp -R App.app Payload/ && zip -qry DOORA.ipa Payload
+          mv DOORA.ipa "$GITHUB_WORKSPACE/DOORA.ipa"
+      - uses: actions/upload-artifact@v4
+        with: { name: DOORA-ipa, path: DOORA.ipa }
